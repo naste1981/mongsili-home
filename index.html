@@ -34,26 +34,28 @@
      ============================================================ */
   :root {
     --ink: #f6e3d3;
-    --dim: rgba(255, 205, 175, 0.58);
-    --faint: rgba(255, 205, 175, 0.42);
-    --accent: rgba(255, 179, 138, 0.78);
-    --fs-date: 2.7vmin;
-    --fs-clock: 26vmin;
-    --fs-ampm: 2.6vmin;
-    --fs-greet: 4.2vmin;
-    --fs-info: 3.1vmin;
-    --fs-listen: 2.6vmin;
-    --char: 26vmin;
+    --dim: rgba(255, 214, 190, 0.74);
+    --faint: rgba(255, 214, 190, 0.62);
+    --accent: rgba(255, 190, 152, 0.94);
+    --fs-date: 3vmin;
+    --fs-clock: 20vmin;
+    --fs-ampm: 2.9vmin;
+    --fs-greet: 4.8vmin;
+    --fs-info: 5.4vmin;
+    --fs-listen: 2.9vmin;
+    --char: 21.5vmin;
   }
   @supports (font-size: clamp(1px, 2vw, 3px)) {
     :root {
-      --fs-date: clamp(18px, min(2.7vmin, 3.2vh), 28px);
-      --fs-clock: clamp(88px, min(30vh, 24vw), 300px);
-      --fs-ampm: clamp(17px, min(2.6vmin, 3vh), 26px);
-      --fs-greet: clamp(23px, min(4.2vmin, 5vh), 38px);
-      --fs-info: clamp(19px, min(3.1vmin, 3.8vh), 30px);
-      --fs-listen: clamp(17px, 2.6vmin, 24px);
-      --char: min(236px, 27vmin);
+      /* 1280×800 가로 기준: 정보 줄 약 43px, 한마디 약 38px —
+         2~3m 떨어져서도 읽히게 키우고, 시계·몽실이는 살짝 줄였어요 */
+      --fs-date: clamp(20px, min(3vmin, 3.6vh), 30px);
+      --fs-clock: clamp(88px, min(21vh, 17vw), 210px);
+      --fs-ampm: clamp(18px, min(2.9vmin, 3.4vh), 28px);
+      --fs-greet: clamp(28px, min(4.8vmin, 5.2vh), 40px);
+      --fs-info: clamp(28px, min(5.4vmin, 5.6vh), 44px);
+      --fs-listen: clamp(18px, 2.9vmin, 26px);
+      --char: min(172px, 21.5vmin);
     }
   }
 
@@ -66,8 +68,8 @@
     font-family: "Pretendard Variable", Pretendard, Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 3vh 5vw;
-    padding-bottom: max(3vh, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding: 2.6vh 5vw;
+    padding-bottom: max(2.6vh, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     overflow-x: hidden;
   }
   body.dawn {   /* 새벽 — 검정에 인디고 한 방울, 지평선만 따뜻하게 */
@@ -88,8 +90,8 @@
   .wrap {
     position: relative;
     max-width: 1400px; margin: 0 auto;
-    min-height: calc(100vh - 6vh - 8px);
-    min-height: calc(100dvh - 6vh - 8px);
+    min-height: calc(100vh - 5.2vh - 8px);
+    min-height: calc(100dvh - 5.2vh - 8px);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     text-align: center;
@@ -97,7 +99,7 @@
   }
 
   .date {
-    font-size: var(--fs-date); font-weight: 500;
+    font-size: var(--fs-date); font-weight: 600; line-height: 1.25;
     letter-spacing: 0.16em; text-indent: 0.16em;   /* 자간만큼 밀어 진짜 가운데로 */
     color: var(--dim); white-space: nowrap;
   }
@@ -106,18 +108,18 @@
     font-size: var(--fs-clock); line-height: 1.04; font-weight: 200;
     letter-spacing: -0.015em; color: rgba(255, 226, 205, 0.94); white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    margin: 1.4vh 0 1.8vh;
+    margin: 1vh 0 1.3vh;
   }
   .clock .ampm {
-    order: 2; font-size: var(--fs-ampm); font-weight: 500; line-height: 1;
+    order: 2; font-size: var(--fs-ampm); font-weight: 600; line-height: 1;
     letter-spacing: 0.2em; color: var(--dim);
     margin-left: 0.55em; padding-top: 0.5em;
   }
 
   /* 한마디 — 말풍선 없이 글자만 */
   .bubble {
-    font-size: var(--fs-greet); font-weight: 500; line-height: 1.38;
-    color: rgba(255, 228, 210, 0.90);
+    font-size: var(--fs-greet); font-weight: 600; line-height: 1.32;
+    color: rgba(255, 236, 222, 0.97);
     max-width: 92vw; word-break: keep-all;
     transition: opacity .6s ease-out;
   }
@@ -128,7 +130,7 @@
     position: relative; cursor: pointer;
     width: var(--char); height: var(--char);
     max-width: 62vw; max-height: 62vw;
-    margin: 3.4vh 0 2.8vh;
+    margin: 2.4vh 0 2vh;
   }
   .character:before {   /* 숨 쉬는 살구빛, 아주 옅게 */
     content: ""; position: absolute; left: -34%; right: -34%; top: -34%; bottom: -34%;
@@ -156,134 +158,142 @@
      날씨는 오늘/내일 두 줄, 챙길 것도 두 줄, 운세는 세 사람 세 줄로
      네이버 주간예보처럼 줄 사이에 옅은 구분선을 둬요. 박스는 없어요. */
   .info {
-    font-size: var(--fs-info); font-weight: 400; line-height: 1.35;
-    color: rgba(255, 214, 190, 0.68);
-    max-width: 94vw; min-height: 3.6em; word-break: keep-all;
+    font-size: var(--fs-info); font-weight: 500; line-height: 1.28;
+    color: rgba(255, 238, 226, 0.96);
+    max-width: 94vw; min-height: 3.05em; word-break: keep-all;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: opacity .7s ease-out, min-height .65s ease;
   }
-  .info.tall { min-height: 5.25em; }   /* 운세 세 줄일 때만 살짝 늘어나요 */
+  .info.tall { min-height: 5.15em; }   /* 운세 세 줄일 때만 살짝 늘어나요 */
   .info.fading { opacity: 0; }
   .info .info-label {
-    font-weight: 600; color: var(--accent); margin-right: 0.55em; white-space: nowrap;
+    font-weight: 700; color: var(--accent); margin-right: 0.55em; white-space: nowrap;
   }
   /* 줄 블록 — 라벨·아이콘·기온 칸이 줄마다 나란히 맞아요 */
   .info-block {
     display: inline-grid; align-items: center;
-    column-gap: 0.7em; row-gap: 0.22em;
+    column-gap: 0.7em; row-gap: 0.26em;
     text-align: left; font-variant-numeric: tabular-nums;
   }
   .info-block .block-title {
     grid-column: 1 / -1; justify-self: center;
-    font-size: 0.62em; font-weight: 500; letter-spacing: 0.22em; text-indent: 0.22em;
-    color: var(--faint); white-space: nowrap;
+    font-size: 0.68em; font-weight: 600; letter-spacing: 0.18em; text-indent: 0.18em;
+    color: rgba(255, 220, 196, 0.86); white-space: nowrap;
   }
-  /* 구분선 — 가운데 42%만, 양끝이 배경에 녹아드는 머리카락 선 */
+  /* 구분선 — 가운데만, 양끝이 배경에 녹아드는 선 */
   .info-block .info-divider {
     grid-column: 1 / -1; justify-self: center;
-    width: 42%; height: 1px;
+    width: 58%; height: 1px;
     background: linear-gradient(90deg,
-      rgba(255, 205, 175, 0), rgba(255, 205, 175, 0.30), rgba(255, 205, 175, 0));
+      rgba(255, 214, 190, 0), rgba(255, 214, 190, 0.42), rgba(255, 214, 190, 0));
   }
   .info-block .row-label {
-    font-weight: 600; color: rgba(255, 228, 210, 0.82); white-space: nowrap;
+    font-weight: 700; color: rgba(255, 240, 228, 0.98); white-space: nowrap;
   }
   /* 저녁에는 내일 줄이 또렷하고 조금 크게, 오늘 줄은 물러나요 */
-  .info-block .is-dim { opacity: 0.45; }
-  .info-block .is-focus { font-size: 1.09em; }
+  .info-block .is-dim { opacity: 0.6; }
+  .info-block .is-focus { font-size: 1.05em; }
   .info-block .is-focus.row-label { color: var(--accent); }
-  .w-block { grid-template-columns: 2.15em 1.55em 2.65em 2.65em; }
+  .w-block { grid-template-columns: 2.3em 1.45em 2.5em 2.5em; }
   .w-block .w-ico { text-align: center; line-height: 0; }
   .w-block .t-lo, .w-block .t-hi { text-align: right; }
-  .pack-block { grid-template-columns: 2.15em auto; }
+  .pack-block { grid-template-columns: 2.3em auto; }
   .pack-block .pack-none { color: var(--faint); }
   .fortune-block {
-    grid-template-columns: 3.35em auto; column-gap: 0.85em;
-    font-size: 0.84em; max-width: 94vw;
+    grid-template-columns: 3.15em auto; column-gap: 0.65em; row-gap: 0.2em;
+    font-size: 0.86em; max-width: 94vw;
   }
   .fortune-block .row-label { color: var(--accent); }
   /* 날씨 아이콘 — 네이버처럼 부드럽게 채워진 모양, 글자보다 조금 크게 */
   .info .w-icon {
     display: block; margin: 0 auto;
-    width: 1.45em; height: 1.45em;
+    width: 1.32em; height: 1.32em;
     filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.35));
   }
   /* 기온 — 최저는 부드러운 파랑, 최고는 부드러운 빨강 */
-  .info .t-lo { color: #7db1ff; font-weight: 600; }
-  .info .t-hi { color: #ff8a80; font-weight: 600; }
+  .info .t-lo { color: #93c0ff; font-weight: 700; }
+  .info .t-hi { color: #ffa69e; font-weight: 700; }
 
   /* 듣는 중일 때만 나타나는 작은 표시 */
   .listening {
     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-    font-size: var(--fs-listen); font-weight: 500; letter-spacing: 0.08em;
-    color: rgba(255, 205, 175, 0.75); white-space: nowrap;
+    font-size: var(--fs-listen); font-weight: 600; letter-spacing: 0.08em;
+    color: rgba(255, 224, 204, 0.92); white-space: nowrap;
     visibility: hidden;
   }
   .listening.show { visibility: visible; }
   .listening .dot { color: #ff9d6b; animation: blink 1.2s ease-in-out infinite; }
   @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
 
-  /* ---------- 세로 방향 ---------- */
+  /* ---------- 세로 방향 (800×1280 태블릿 기준 정보 줄 약 42px) ---------- */
   @media (orientation: portrait) {
-    :root { --char: 36vmin; }
+    :root { --char: 31vmin; }
+    body { padding-left: 4vw; padding-right: 4vw; }
     @supports (font-size: clamp(1px, 2vw, 3px)) {
       :root {
-        --fs-clock: clamp(88px, min(23vh, 27vw), 260px);
-        --char: min(272px, 37vmin);
+        --fs-date: clamp(20px, 3.4vmin, 30px);
+        --fs-clock: clamp(96px, min(18vh, 25vw), 220px);
+        --fs-ampm: clamp(18px, 3.2vmin, 28px);
+        --fs-greet: clamp(30px, 5vmin, 42px);
+        --fs-info: clamp(30px, 5.3vmin, 43px);
+        --char: min(248px, 32vmin);
       }
     }
-    .character { margin: 4vh 0 3.2vh; }
+    .character { margin: 3.2vh 0 2.6vh; }
+    /* 세로에서는 운세 한 줄이 화면 폭 안에 들어가게 살짝만 줄여요 */
+    .fortune-block { font-size: 0.78em; column-gap: 0.55em; }
   }
   @media (orientation: portrait) and (max-width: 600px) {
     :root {
-      --fs-date: 17px; --fs-clock: 25vw; --fs-ampm: 16px;
-      --fs-greet: 22px; --fs-info: 19px; --fs-listen: 16px; --char: 38vw;
+      --fs-date: 18px; --fs-clock: 23vw; --fs-ampm: 16px;
+      --fs-greet: 26px; --fs-info: 25px; --fs-listen: 16px; --char: 33vw;
     }
-    .fortune-block { font-size: 0.8em; column-gap: 0.65em; }
+    .character { margin: 2.6vh 0 2.2vh; }
+    .fortune-block { font-size: 0.84em; column-gap: 0.55em; }
   }
 
   /* ---------- 가로, 높이가 낮은 화면 ---------- */
   @media (orientation: landscape) and (max-height: 600px) {
     :root {
-      --fs-date: 4.4vh; --fs-clock: 30vh; --fs-ampm: 4.2vh;
-      --fs-greet: 6vh; --fs-info: 4.8vh; --fs-listen: 4.2vh; --char: 30vh;
+      --fs-date: 4.4vh; --fs-clock: 21vh; --fs-ampm: 4.2vh;
+      --fs-greet: 6.2vh; --fs-info: 5.8vh; --fs-listen: 4.2vh; --char: 19vh;
     }
     @supports (font-size: clamp(1px, 2vw, 3px)) {
       :root {
         --fs-date: clamp(15px, 4.4vh, 24px);
-        --fs-clock: clamp(64px, min(28vh, 22vw), 190px);
+        --fs-clock: clamp(60px, min(21vh, 18vw), 170px);
         --fs-ampm: clamp(14px, 4.2vh, 22px);
-        --fs-greet: clamp(20px, 6vh, 32px);
-        --fs-info: clamp(16px, 4.4vh, 26px);
+        --fs-greet: clamp(22px, 6.2vh, 34px);
+        --fs-info: clamp(20px, 5.8vh, 34px);
         --fs-listen: clamp(14px, 4.2vh, 22px);
-        --char: min(186px, 26vh);
+        --char: min(136px, 19vh);
       }
     }
-    .character { margin: 2.4vh 0 2vh; }
-    .clock { margin: 1vh 0 1.2vh; }
-    .info { min-height: 3.4em; }
-    .info.tall { min-height: 4.9em; }
-    .fortune-block { font-size: 0.8em; }
+    .character { margin: 1.8vh 0 1.5vh; }
+    .clock { margin: 0.8vh 0 1vh; }
+    .info { min-height: 3.05em; }
+    .info.tall { min-height: 5.15em; }
+    .fortune-block { font-size: 0.84em; }
   }
 
   /* ---------- 밤(22:00~07:00): 더 작고 어둡게, 정보 줄은 쉬어요 ---------- */
   body.night .info { display: none; }
-  body.night .date { color: rgba(255, 196, 160, 0.50); }
+  body.night .date { color: rgba(255, 210, 184, 0.66); }
   body.night .clock {
-    font-size: 19vmin; color: rgba(255, 196, 160, 0.62);
+    font-size: 16vmin; color: rgba(255, 210, 184, 0.72);
     margin: 1.2vh 0 2vh;
   }
   @supports (font-size: clamp(1px, 2vw, 3px)) {
-    body.night .clock { font-size: clamp(80px, min(21vh, 17vw), 172px); }
+    body.night .clock { font-size: clamp(76px, min(17vh, 14vw), 150px); }
   }
-  body.night .clock .ampm { color: rgba(255, 196, 160, 0.45); }
+  body.night .clock .ampm { color: rgba(255, 210, 184, 0.6); }
   body.night .bubble {
-    color: rgba(255, 196, 160, 0.56); font-weight: 400;
-    font-size: 3.7vmin;
+    color: rgba(255, 224, 204, 0.78); font-weight: 500;
+    font-size: 4.4vmin;
   }
   @supports (font-size: clamp(1px, 2vw, 3px)) {
-    body.night .bubble { font-size: clamp(22px, min(3.7vmin, 4.2vh), 32px); }
+    body.night .bubble { font-size: clamp(26px, min(4.4vmin, 5vh), 36px); }
   }
   body.night .character {
     width: 17vmin; height: 17vmin; max-width: 156px; max-height: 156px;
