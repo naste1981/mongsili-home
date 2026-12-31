@@ -103,12 +103,12 @@
     transition: transform 3s ease;   /* 번인 방지 */
   }
   .main {
-    flex: 1 1 65%; min-width: 0;
+    flex: 1 1 68%; min-width: 0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
   }
   .side {
-    flex: 0 0 35%; min-width: 0;
+    flex: 0 0 32%; min-width: 0;
     display: flex; align-items: center; justify-content: center;
   }
 
@@ -145,7 +145,7 @@
   /* 몽실이 — 가장자리가 배경에 녹아드는 얼굴. 누르면 말하기 켜기/끄기 */
   .character {
     position: relative; cursor: pointer; flex: none;
-    width: min(24vw, 44vh); height: min(24vw, 44vh);
+    width: min(22vw, 42vh); height: min(22vw, 42vh);
   }
   .character:before {   /* 숨 쉬는 살구빛, 아주 옅게 */
     content: ""; position: absolute; left: -34%; right: -34%; top: -34%; bottom: -34%;
@@ -176,9 +176,9 @@
     font-size: var(--fs-info); font-weight: 500; line-height: 1.28;
     color: rgba(255, 238, 226, 0.96);
     max-width: 100%; word-break: keep-all;
-    /* 가장 큰 운세(제목+세 줄) 높이로 늘 고정 — 날씨·챙길 것이
-       와도 이 자리는 그대로라 시계와 얼굴이 밀리지 않아요 */
-    height: calc(var(--fs-info) * 5.15); flex: none;
+    /* 가장 큰 운세(제목+세 줄, 줄 사이 여백 포함) 높이로 늘 고정 —
+       날씨·챙길 것이 와도 이 자리는 그대로라 시계와 얼굴이 밀리지 않아요 */
+    height: calc(var(--fs-info) * 6.7); flex: none;
     margin-top: 1.6vh;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
@@ -218,11 +218,16 @@
   .w-block .t-lo, .w-block .t-hi { text-align: right; }
   .pack-block { grid-template-columns: 2.3em auto; }
   .pack-block .pack-none { color: var(--faint); }
+  /* 운세 — 날씨 줄과 같은 크기로, 짧은 문장에 줄 사이 여백을 넉넉히 둬요.
+     이름은 살구빛 굵은 글자로 본문과 또렷이 나뉘고, 본문은 더 밝게요. */
   .fortune-block {
-    grid-template-columns: 3.15em auto; column-gap: 0.65em; row-gap: 0.2em;
-    font-size: 0.80em; max-width: 100%;
+    grid-template-columns: 3.1em auto; column-gap: 0.7em; row-gap: 0.34em;
+    font-size: 1em; line-height: 1.3; max-width: 100%;
   }
-  .fortune-block .row-label { color: var(--accent); }
+  .fortune-block .row-label { color: var(--accent); font-weight: 800; }
+  .fortune-block .fortune-text {
+    color: #fff6ec; font-weight: 600; letter-spacing: 0.01em;
+  }
   /* 날씨 아이콘 — 네이버처럼 부드럽게 채워진 모양, 글자보다 조금 크게 */
   .info .w-icon {
     display: block; margin: 0 auto;
@@ -235,7 +240,7 @@
 
   /* 듣는 중일 때만 나타나는 작은 표시 */
   .listening {
-    position: absolute; top: 0; left: 32.5%; transform: translateX(-50%);
+    position: absolute; top: 0; left: 34%; transform: translateX(-50%);
     font-size: var(--fs-listen); font-weight: 600; letter-spacing: 0.08em;
     color: rgba(255, 224, 204, 0.92); white-space: nowrap;
     visibility: hidden;
@@ -263,8 +268,8 @@
     .main { flex: 1 1 auto; width: 100%; }
     .character { width: var(--char); height: var(--char); }
     .listening { left: 50%; }
-    /* 세로에서는 운세 한 줄이 화면 폭 안에 들어가게 살짝만 줄여요 */
-    .fortune-block { font-size: 0.78em; column-gap: 0.55em; }
+    /* 세로에서도 운세는 날씨 줄과 같은 크기로 — 문장이 짧아 폭 안에 들어가요 */
+    .fortune-block { font-size: 1em; column-gap: 0.6em; }
   }
   @media (orientation: portrait) and (max-width: 600px) {
     :root {
@@ -273,7 +278,8 @@
     }
     /* 좁은 화면에서는 한마디가 세 줄까지 갈 수 있어 자리를 넉넉히 둬요 */
     .bubble { height: 3.96em; }
-    .fortune-block { font-size: 0.72em; column-gap: 0.55em; }
+    /* 좁은 화면에서만 한 줄이 폭 안에 들어가게 살짝 줄여요 */
+    .fortune-block { font-size: 0.88em; column-gap: 0.55em; }
   }
 
   /* ---------- 가로, 높이가 낮은 화면 ---------- */
@@ -295,7 +301,7 @@
     }
     .character { width: min(26vw, 58vh); height: min(26vw, 58vh); }
     .clock { margin: 0.8vh 0 1vh; }
-    .fortune-block { font-size: 0.80em; }
+    .fortune-block { font-size: 1em; }
   }
 
   /* ---------- 밤(22:00~07:00): 같은 고정 구조 그대로, 빛만 낮춰요 ----------
@@ -365,31 +371,32 @@ var PEOPLE = [
   { name: "은호",   stem: 3, child: true }
 ];
 
-/* 십성별 한 줄 운세 — 어른용과 은호용 */
+/* 십성별 한 줄 운세 — 어른용과 은호용.
+   거실에서 멀리서도 읽히게 한 문장을 10~14자로 짧게 유지해요. */
 var FORTUNE_LINES = {
   adult: {
-    "비견": ["내 페이스대로 가면 마음이 편한 날이에요", "혼자만의 시간을 조금 챙겨 보세요", "꾸준함이 힘이 되는 날이에요"],
-    "겁재": ["주변과 나누면 마음이 가벼워져요", "서두르지 말고 한 번 더 살펴보세요", "가까운 사람과 웃을 일이 생기기 좋아요"],
-    "식신": ["맛있는 것 먹고 천천히 쉬기 좋은 날", "좋아하는 일을 조금 해 보세요", "여유 있게 웃기 좋은 날이에요"],
-    "상관": ["떠오른 생각을 메모해 두면 좋아요", "새로운 방법을 시도해 보기 좋은 날", "솔직한 한마디가 통하기 좋아요"],
-    "편재": ["작은 기회가 눈에 들어오기 좋은 날", "가볍게 움직이면 좋은 소식이 가까워요", "지갑은 가볍게, 마음은 넉넉하게요"],
-    "정재": ["차곡차곡 정리하면 마음이 놓여요", "계획대로 하나씩 끝내기 좋은 날", "알뜰하게 챙기면 뿌듯한 날이에요"],
-    "편관": ["할 일은 하나씩, 무리하지 마세요", "규칙적으로 움직이면 몸이 가벼워요", "짧은 산책으로 기분을 바꿔 보세요"],
-    "정관": ["약속과 순서를 챙기면 일이 매끄러워요", "차분하게 정리하기 좋은 날이에요", "맡은 일을 마무리하면 뿌듯해요"],
-    "편인": ["조용히 생각 정리하기 좋은 날이에요", "책 한 쪽, 음악 한 곡이 위로가 돼요", "쉬면서 떠오르는 생각이 소중해요"],
-    "정인": ["따뜻한 말 한마디가 힘이 되는 날", "배우고 익히기 좋은 날이에요", "집에서 푹 쉬면 기운이 차올라요"]
+    "비견": ["내 속도대로 가면 편해요", "혼자만의 시간 챙겨요", "꾸준함이 힘인 날이에요"],
+    "겁재": ["나누면 마음이 가벼워요", "서두르지 말고 살펴요", "가까운 이와 웃을 날"],
+    "식신": ["맛있게 먹고 푹 쉬어요", "좋아하는 일 해 보세요", "여유 있게 웃기 좋은 날"],
+    "상관": ["떠오른 생각 메모해요", "새 방법 시도해 보세요", "솔직한 한마디가 통해요"],
+    "편재": ["작은 기회 놓치지 마요", "가볍게 움직이면 좋아요", "지갑 가볍게, 마음 넉넉히"],
+    "정재": ["차곡차곡 정리해 보세요", "계획대로 하나씩 끝내요", "알뜰히 챙기면 뿌듯해요"],
+    "편관": ["무리 말고 하나씩 해요", "규칙적으로 움직여 보세요", "짧은 산책으로 기분 전환"],
+    "정관": ["약속 챙기면 매끄러워요", "차분히 정리하기 좋아요", "맡은 일 마무리해 보세요"],
+    "편인": ["조용히 생각 정리해요", "음악 한 곡이 위로돼요", "쉬며 떠오른 생각 소중해요"],
+    "정인": ["따뜻한 말이 힘인 날", "배우고 익히기 좋아요", "집에서 푹 쉬면 충전돼요"]
   },
   child: {
-    "비견": ["내가 좋아하는 놀이를 신나게 해 보자", "스스로 해 보면 뿌듯한 날이야", "친구랑 나란히 놀기 좋은 날이야"],
-    "겁재": ["친구랑 나눠 쓰면 더 재미있어", "차례를 지키면 모두가 웃어", "양보 한 번이 멋진 날이야"],
-    "식신": ["맛있는 간식이 기다리는 날이야", "그림 그리며 놀기 좋은 날이야", "신나게 웃을 일이 많은 날이야"],
-    "상관": ["재미있는 생각이 팡팡 떠오르는 날", "새로운 놀이를 만들어 보자", "궁금한 건 마음껏 물어보자"],
-    "편재": ["작은 보물을 발견하기 좋은 날이야", "심부름을 하면 칭찬받기 좋아", "용돈을 아껴 쓰면 뿌듯해"],
-    "정재": ["책가방을 정리하면 기분이 좋아", "숙제를 하나씩 끝내기 좋은 날", "아껴 쓰는 습관이 멋진 날이야"],
-    "편관": ["규칙을 지키면 칭찬받는 날이야", "운동하면 몸이 튼튼해지는 날", "어려운 것도 천천히 해 보자"],
-    "정관": ["선생님 말씀을 잘 듣기 좋은 날", "약속을 지키면 믿음직한 날이야", "바르게 앉으면 집중이 잘 돼"],
-    "편인": ["조용히 책 읽기 좋은 날이야", "혼자 생각하는 시간이 소중해", "상상 놀이가 재미있는 날이야"],
-    "정인": ["엄마 아빠 품에서 쉬기 좋은 날", "새로운 걸 배우기 좋은 날이야", "따뜻한 칭찬이 힘이 되는 날"]
+    "비견": ["좋아하는 놀이 신나게!", "스스로 하면 뿌듯해", "친구랑 나란히 놀자"],
+    "겁재": ["나눠 쓰면 더 재미있어", "차례 지키면 다 웃어", "양보 한 번, 멋진 날"],
+    "식신": ["맛있는 간식이 기다려", "그림 그리며 놀기 좋아", "신나게 웃을 일 많아"],
+    "상관": ["재미있는 생각 팡팡!", "새 놀이를 만들어 보자", "궁금한 건 물어보자"],
+    "편재": ["작은 보물 찾기 좋은 날", "심부름하면 칭찬받아", "용돈 아끼면 뿌듯해"],
+    "정재": ["책가방 정리하면 상쾌해", "숙제 하나씩 끝내자", "아껴 쓰면 멋져 보여"],
+    "편관": ["규칙 지키면 칭찬받아", "운동하면 몸이 튼튼해", "어려워도 천천히 해 보자"],
+    "정관": ["선생님 말씀 잘 듣자", "약속 지키면 믿음직해", "바르게 앉으면 집중돼"],
+    "편인": ["조용히 책 읽기 좋아", "혼자 생각도 소중해", "상상 놀이가 재미있어"],
+    "정인": ["엄마 아빠 품에서 쉬자", "새로운 걸 배우기 좋아", "따뜻한 칭찬이 힘이야"]
   }
 };
 
@@ -644,7 +651,7 @@ function fortuneBlock() {
   for (var i = 0; i < PEOPLE.length; i++) {
     if (i > 0) html += '<span class="info-divider"></span>';
     html += '<span class="row-label">' + PEOPLE[i].name + '</span>' +
-      '<span>' + fortuneLine(PEOPLE[i], date) + '</span>';
+      '<span class="fortune-text">' + fortuneLine(PEOPLE[i], date) + '</span>';
   }
   html += '</div>';
   return { html: html };
