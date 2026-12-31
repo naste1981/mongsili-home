@@ -163,6 +163,11 @@
   .info .info-label {
     font-weight: 600; color: var(--accent); margin-right: 0.55em; white-space: nowrap;
   }
+  /* 날씨 아이콘 — 글자 크기에 맞춰 얇은 살구빛 선으로 */
+  .info .w-icon {
+    width: 1.18em; height: 1.18em; vertical-align: -0.22em;
+    color: var(--accent); margin: 0 0.08em;
+  }
 
   /* 듣는 중일 때만 나타나는 작은 표시 */
   .listening {
@@ -495,10 +500,11 @@ function greeting() {
 var weatherFailed = false;
 function weatherLine() {
   if (!weatherData) return { label: "날씨", text: weatherFailed ? "잠시 뒤 다시 볼게요" : "불러오는 중이에요" };
-  var todayPart = "오늘 " + weatherData.today.lo + "~" + weatherData.today.hi + "° " +
-    condText(weatherData.today.code);
-  var tomorrowPart = "내일 " + weatherData.tomorrow.lo + "~" + weatherData.tomorrow.hi + "° " +
-    condText(weatherData.tomorrow.code);
+  var hour = new Date().getHours();
+  var todayPart = "오늘 " + condIcon(weatherData.today.code, hour >= 18 || hour < 7) +
+    " " + weatherData.today.lo + "~" + weatherData.today.hi + "°";
+  var tomorrowPart = "내일 " + condIcon(weatherData.tomorrow.code, false) +
+    " " + weatherData.tomorrow.lo + "~" + weatherData.tomorrow.hi + "°";
   /* 저녁에는 내일을 먼저 보여줘요 */
   var text = (new Date().getHours() >= 18)
     ? tomorrowPart + " · " + todayPart
@@ -583,6 +589,41 @@ function condText(code) {
   if (code === 85 || code === 86) return "눈";
   if (code >= 95) return "천둥번개";
   return "흐림";
+}
+/* 날씨 상태 글자 대신 얇은 선 아이콘으로 — 기온 숫자는 그대로 둬요 */
+function condIcon(code, nightClear) {
+  var cloud = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
+  var cloudTop = '<path d="M17.5 8h-1.1A7 7 0 1 0 8.6 16.5h8.9a4.4 4.4 0 0 0 0-8.5z"/>';
+  var body;
+  if (code === 0 && nightClear) {
+    body = '<path d="M20.2 14.2A8.6 8.6 0 1 1 9.8 3.8a7 7 0 0 0 10.4 10.4z"/>';
+  } else if (code === 0) {
+    body = '<circle cx="12" cy="12" r="4"/>' +
+      '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2' +
+      'M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>';
+  } else if (code === 1 || code === 2) {
+    body = '<circle cx="8" cy="7.5" r="2.8"/>' +
+      '<path d="M8 1.8v1.6M2.3 7.5h1.6M4 3.5l1.1 1.1M12 3.5l-1.1 1.1"/>' +
+      '<path d="M18.6 12.4h-.9A6.4 6.4 0 1 0 10.4 20h8.2a3.9 3.9 0 0 0 0-7.6z"/>';
+  } else if (code === 45 || code === 48) {
+    body = '<path d="M4 8.5h13M7 12.5h13M4 16.5h13"/>';
+  } else if (code >= 51 && code <= 57) {
+    body = cloudTop + '<path d="M8.5 19.2v.1M12.5 20.4v.1M16.5 19.2v.1"/>';
+  } else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
+    body = cloudTop + '<path d="M8.8 18.6l-1 2.6M12.8 18.6l-1 2.6M16.8 18.6l-1 2.6"/>';
+  } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    body = cloudTop +
+      '<path d="M8.5 18.4v3M7.2 19.2l2.6 1.5M9.8 19.2l-2.6 1.5' +
+      'M15.5 18.4v3M14.2 19.2l2.6 1.5M16.8 19.2l-2.6 1.5"/>';
+  } else if (code >= 95) {
+    body = cloudTop + '<path d="M13.2 16.8l-2.7 3.4h2.1l-1.3 2.8"/>';
+  } else {
+    body = cloud;
+  }
+  return '<svg class="w-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
+    'role="img" aria-label="' + condText(code) + '"><title>' + condText(code) + '</title>' +
+    body + '</svg>';
 }
 function isWet(code, pop) {
   return (code >= 51 && code <= 67) || (code >= 71 && code <= 77) ||
