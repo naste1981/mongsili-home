@@ -152,21 +152,61 @@
     .character:before { animation: none; }
   }
 
-  /* 정보 한 줄 — 날씨·챙길 것·운세·일정·메모가 천천히 번갈아, 한 번에 하나만 */
+  /* 정보 — 날씨·챙길 것·운세·일정·메모가 천천히 번갈아, 한 번에 하나만.
+     날씨는 오늘/내일 두 줄, 챙길 것도 두 줄, 운세는 세 사람 세 줄로
+     네이버 주간예보처럼 줄 사이에 옅은 구분선을 둬요. 박스는 없어요. */
   .info {
-    font-size: var(--fs-info); font-weight: 400; line-height: 1.42;
+    font-size: var(--fs-info); font-weight: 400; line-height: 1.35;
     color: rgba(255, 214, 190, 0.68);
-    max-width: 94vw; min-height: 1.42em; word-break: keep-all;
-    cursor: pointer; transition: opacity .7s ease-out;
+    max-width: 94vw; min-height: 3.6em; word-break: keep-all;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .7s ease-out, min-height .65s ease;
   }
+  .info.tall { min-height: 5.25em; }   /* 운세 세 줄일 때만 살짝 늘어나요 */
   .info.fading { opacity: 0; }
   .info .info-label {
     font-weight: 600; color: var(--accent); margin-right: 0.55em; white-space: nowrap;
   }
+  /* 줄 블록 — 라벨·아이콘·기온 칸이 줄마다 나란히 맞아요 */
+  .info-block {
+    display: inline-grid; align-items: center;
+    column-gap: 0.7em; row-gap: 0.22em;
+    text-align: left; font-variant-numeric: tabular-nums;
+  }
+  .info-block .block-title {
+    grid-column: 1 / -1; justify-self: center;
+    font-size: 0.62em; font-weight: 500; letter-spacing: 0.22em; text-indent: 0.22em;
+    color: var(--faint); white-space: nowrap;
+  }
+  /* 구분선 — 가운데 42%만, 양끝이 배경에 녹아드는 머리카락 선 */
+  .info-block .info-divider {
+    grid-column: 1 / -1; justify-self: center;
+    width: 42%; height: 1px;
+    background: linear-gradient(90deg,
+      rgba(255, 205, 175, 0), rgba(255, 205, 175, 0.30), rgba(255, 205, 175, 0));
+  }
+  .info-block .row-label {
+    font-weight: 600; color: rgba(255, 228, 210, 0.82); white-space: nowrap;
+  }
+  /* 저녁에는 내일 줄이 또렷하고 조금 크게, 오늘 줄은 물러나요 */
+  .info-block .is-dim { opacity: 0.45; }
+  .info-block .is-focus { font-size: 1.09em; }
+  .info-block .is-focus.row-label { color: var(--accent); }
+  .w-block { grid-template-columns: 2.15em 1.55em 2.65em 2.65em; }
+  .w-block .w-ico { text-align: center; line-height: 0; }
+  .w-block .t-lo, .w-block .t-hi { text-align: right; }
+  .pack-block { grid-template-columns: 2.15em auto; }
+  .pack-block .pack-none { color: var(--faint); }
+  .fortune-block {
+    grid-template-columns: 3.35em auto; column-gap: 0.85em;
+    font-size: 0.84em; max-width: 94vw;
+  }
+  .fortune-block .row-label { color: var(--accent); }
   /* 날씨 아이콘 — 네이버처럼 부드럽게 채워진 모양, 글자보다 조금 크게 */
   .info .w-icon {
-    width: 1.45em; height: 1.45em; vertical-align: -0.4em;
-    margin: 0 0.1em;
+    display: block; margin: 0 auto;
+    width: 1.45em; height: 1.45em;
     filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.35));
   }
   /* 기온 — 최저는 부드러운 파랑, 최고는 부드러운 빨강 */
@@ -200,6 +240,7 @@
       --fs-date: 17px; --fs-clock: 25vw; --fs-ampm: 16px;
       --fs-greet: 22px; --fs-info: 19px; --fs-listen: 16px; --char: 38vw;
     }
+    .fortune-block { font-size: 0.8em; column-gap: 0.65em; }
   }
 
   /* ---------- 가로, 높이가 낮은 화면 ---------- */
@@ -211,16 +252,19 @@
     @supports (font-size: clamp(1px, 2vw, 3px)) {
       :root {
         --fs-date: clamp(15px, 4.4vh, 24px);
-        --fs-clock: clamp(64px, min(32vh, 22vw), 190px);
+        --fs-clock: clamp(64px, min(28vh, 22vw), 190px);
         --fs-ampm: clamp(14px, 4.2vh, 22px);
         --fs-greet: clamp(20px, 6vh, 32px);
-        --fs-info: clamp(17px, 4.8vh, 26px);
+        --fs-info: clamp(16px, 4.4vh, 26px);
         --fs-listen: clamp(14px, 4.2vh, 22px);
-        --char: min(196px, 31vh);
+        --char: min(186px, 26vh);
       }
     }
     .character { margin: 2.4vh 0 2vh; }
     .clock { margin: 1vh 0 1.2vh; }
+    .info { min-height: 3.4em; }
+    .info.tall { min-height: 4.9em; }
+    .fortune-block { font-size: 0.8em; }
   }
 
   /* ---------- 밤(22:00~07:00): 더 작고 어둡게, 정보 줄은 쉬어요 ---------- */
@@ -496,7 +540,8 @@ function greeting() {
   if (band === "wake" && weatherData) {
     updatePack();
     pool.splice(2, 0, "오늘 " + weatherData.today.lo + "~" + weatherData.today.hi + "℃ " +
-      condText(weatherData.today.code) + ", " + packText + " 챙겨요");
+      condText(weatherData.today.code) + ", " +
+      (packText === "없어요" ? "특별히 챙길 건 없어요" : packText + " 챙겨요"));
   }
   if (band === "evening" && new Date().getDay() === 5) {
     pool.push("선황님, 내일 뜨개 모임 준비해 두세요",
@@ -505,7 +550,8 @@ function greeting() {
   if (band === "evening" && weatherData) {
     updatePack();
     pool.splice(3, 0, "내일 " + weatherData.tomorrow.lo + "~" + weatherData.tomorrow.hi + "℃ " +
-      condText(weatherData.tomorrow.code) + ", " + packText + " 미리 챙겨요");
+      condText(weatherData.tomorrow.code) + ", " +
+      (packText === "없어요" ? "특별히 챙길 건 없어요" : packText + " 미리 챙겨요"));
   }
   if (band === "daytime" || band === "evening") {
     /* 가족 맞춤 문구와 재미있는 말·생활 팁·따뜻한 메시지를 번갈아 섞어요.
@@ -525,33 +571,64 @@ function greeting() {
   return line;
 }
 
-/* ---------- 정보 한 줄: 날씨·챙길 것·운세·일정·메모가 한 번에 하나씩 ---------- */
+/* ---------- 정보: 날씨·챙길 것·운세·일정·메모가 한 번에 하나씩 ----------
+   날씨는 오늘/내일 두 줄, 챙길 것도 두 줄, 운세는 세 사람 세 줄.
+   줄 사이에는 옅은 구분선 하나만 둬요. 저녁(18시~)에는 내일 줄이
+   또렷하고 조금 크게, 오늘 줄은 물러나고, 운세도 내일 것으로 바뀌어요. */
 var weatherFailed = false;
-function weatherLine() {
+function weatherBlock() {
   if (!weatherData) return { label: "날씨", text: weatherFailed ? "잠시 뒤 다시 볼게요" : "불러오는 중이에요" };
   var hour = new Date().getHours();
-  /* 네이버처럼 최저는 파랑, 최고는 빨강으로 나란히 */
-  function temps(d) {
-    return ' <span class="t-lo">' + d.lo + '°</span> <span class="t-hi">' + d.hi + '°</span>';
+  var evening = hour >= 18;
+  /* 네이버 주간예보처럼: 오늘/내일 · 아이콘 · 최저(파랑) · 최고(빨강) */
+  function row(label, d, nightClear, cls) {
+    return '<span class="row-label ' + cls + '">' + label + '</span>' +
+      '<span class="w-ico ' + cls + '">' + condIcon(d.code, nightClear) + '</span>' +
+      '<span class="t-lo ' + cls + '">' + d.lo + '°</span>' +
+      '<span class="t-hi ' + cls + '">' + d.hi + '°</span>';
   }
-  var todayPart = "오늘 " + condIcon(weatherData.today.code, hour >= 18 || hour < 7) +
-    temps(weatherData.today);
-  var tomorrowPart = "내일 " + condIcon(weatherData.tomorrow.code, false) +
-    temps(weatherData.tomorrow);
-  /* 저녁에는 내일을 먼저 보여줘요 */
-  var text = (new Date().getHours() >= 18)
-    ? tomorrowPart + " · " + todayPart
-    : todayPart + " · " + tomorrowPart;
-  return { label: "날씨", text: text };
+  var html = '<div class="info-block w-block" role="img" aria-label="오늘 날씨 최저 ' +
+    weatherData.today.lo + '도 최고 ' + weatherData.today.hi + '도, 내일 날씨 최저 ' +
+    weatherData.tomorrow.lo + '도 최고 ' + weatherData.tomorrow.hi + '도">' +
+    row("오늘", weatherData.today, evening || hour < 7, evening ? "is-dim" : "") +
+    '<span class="info-divider"></span>' +
+    row("내일", weatherData.tomorrow, false, evening ? "is-focus" : "") +
+    '</div>';
+  return { html: html };
+}
+function packBlock() {
+  if (!weatherData) return { label: "챙길 것", text: weatherFailed ? "잠시 뒤 다시 볼게요" : "불러오는 중이에요" };
+  var evening = new Date().getHours() >= 18;
+  function row(label, d, cls) {
+    var items = packFor(d);
+    var text = items.length
+      ? items.join(" · ")
+      : '<span class="pack-none">없어요</span>';
+    return '<span class="row-label ' + cls + '">' + label + '</span>' +
+      '<span class="' + cls + '">' + text + '</span>';
+  }
+  var html = '<div class="info-block pack-block" aria-label="챙길 것">' +
+    row("오늘", weatherData.today, evening ? "is-dim" : "") +
+    '<span class="info-divider"></span>' +
+    row("내일", weatherData.tomorrow, evening ? "is-focus" : "") +
+    '</div>';
+  return { html: html };
+}
+function fortuneBlock() {
+  var evening = new Date().getHours() >= 18;
+  var date = fortuneDate();   /* 저녁부터는 내일 운세 */
+  var html = '<div class="info-block fortune-block">' +
+    '<span class="block-title">' + (evening ? "내일" : "오늘") + ' 운세</span>';
+  for (var i = 0; i < PEOPLE.length; i++) {
+    if (i > 0) html += '<span class="info-divider"></span>';
+    html += '<span class="row-label">' + PEOPLE[i].name + '</span>' +
+      '<span>' + fortuneLine(PEOPLE[i], date) + '</span>';
+  }
+  html += '</div>';
+  return { html: html, tall: true };
 }
 function infoItems() {
-  var evening = new Date().getHours() >= 18;
-  var when = evening ? "내일" : "오늘";
-  var date = fortuneDate();
-  var items = [weatherLine(), { label: when + " 챙길 것", text: packText }];
-  for (var i = 0; i < PEOPLE.length; i++) {
-    items.push({ label: PEOPLE[i].name + " " + when + " 운세", text: fortuneLine(PEOPLE[i], date) });
-  }
+  var items = [weatherBlock(), packBlock(), fortuneBlock()];
   if (FAMILY_SCHEDULE.indexOf("아직") !== 0) items.push({ label: "가족 일정", text: FAMILY_SCHEDULE });
   if (FAMILY_MEMO.indexOf("아직") !== 0) items.push({ label: "가족 메모", text: FAMILY_MEMO });
   return items;
@@ -561,16 +638,22 @@ function renderInfo() {
   var items = infoItems();
   infoIndex = ((infoIndex % items.length) + items.length) % items.length;
   var it = items[infoIndex];
-  $("info").innerHTML = '<span class="info-label">' + it.label + '</span>' + it.text;
+  var el = $("info");
+  el.className = "info" + (it.tall ? " tall" : "");
+  el.innerHTML = it.html
+    ? it.html
+    : '<span><span class="info-label">' + it.label + '</span>' + it.text + '</span>';
 }
 function showInfo(idx) {
   infoIndex = idx;
   var el = $("info");
-  el.className = "info fading";
+  var items = infoItems();
+  var next = items[((idx % items.length) + items.length) % items.length];
+  /* 사라지는 동안 높이가 먼저 부드럽게 바뀌어서 화면이 튀지 않아요 */
+  el.className = "info fading" + (next.tall ? " tall" : "");
   if (infoFadeTimer) clearTimeout(infoFadeTimer);
   infoFadeTimer = setTimeout(function () {
     renderInfo();
-    el.className = "info";
   }, 650);
 }
 function restartInfoTimer() {
@@ -699,17 +782,19 @@ function isWet(code, pop) {
   return (code >= 51 && code <= 67) || (code >= 71 && code <= 77) ||
          (code >= 80 && code <= 86) || code >= 95 || (pop !== null && pop >= 40);
 }
-function updatePack() {
-  if (!weatherData) return;
-  var evening = new Date().getHours() >= 18;
-  var d = evening ? weatherData.tomorrow : weatherData.today;
+function packFor(d) {   /* 그날 챙길 것 — 없으면 빈 배열, 화면에는 '없어요'로 조용히 */
   var items = [];
   if (isWet(d.code, d.pop)) items.push("우산");
   if (d.lo <= -8) { items.push("패딩"); items.push("목도리"); items.push("장갑"); }
   else if (d.lo <= 2) { items.push("목도리"); items.push("장갑"); }
   else if (d.hi >= 28) { items.push("물"); items.push("모자"); }
-  else if (items.length === 0) items.push("가벼운 겉옷");
-  packText = items.join(" · ");
+  return items;
+}
+function updatePack() {
+  if (!weatherData) return;
+  var evening = new Date().getHours() >= 18;
+  var items = packFor(evening ? weatherData.tomorrow : weatherData.today);
+  packText = items.length ? items.join(" · ") : "없어요";
 }
 function fetchWeather() {
   var url = "https://api.open-meteo.com/v1/forecast?latitude=37.35&longitude=127.25" +
@@ -798,7 +883,11 @@ function answerCommand(text) {
     speak((h < 12 ? "오전 " : "오후 ") + h12 + "시 " + now.getMinutes() + "분이에요.");
   } else if (t.indexOf("챙길") >= 0 || t.indexOf("우산") >= 0 || t.indexOf("입을") >= 0 || t.indexOf("옷") >= 0) {
     updatePack();
-    speak((new Date().getHours() >= 18 ? "내일은 " : "오늘은 ") + packText + " 챙기세요.");
+    if (packText === "없어요") {
+      speak((new Date().getHours() >= 18 ? "내일은 " : "오늘은 ") + "특별히 챙길 건 없어요.");
+    } else {
+      speak((new Date().getHours() >= 18 ? "내일은 " : "오늘은 ") + packText + " 챙기세요.");
+    }
   } else if (t.indexOf("일정") >= 0) {
     speak(FAMILY_SCHEDULE + ".");
   } else if (t.indexOf("메모") >= 0) {
