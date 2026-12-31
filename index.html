@@ -163,11 +163,15 @@
   .info .info-label {
     font-weight: 600; color: var(--accent); margin-right: 0.55em; white-space: nowrap;
   }
-  /* 날씨 아이콘 — 글자 크기에 맞춰 얇은 살구빛 선으로 */
+  /* 날씨 아이콘 — 네이버처럼 부드럽게 채워진 모양, 글자보다 조금 크게 */
   .info .w-icon {
-    width: 1.18em; height: 1.18em; vertical-align: -0.22em;
-    color: var(--accent); margin: 0 0.08em;
+    width: 1.45em; height: 1.45em; vertical-align: -0.4em;
+    margin: 0 0.1em;
+    filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.35));
   }
+  /* 기온 — 최저는 부드러운 파랑, 최고는 부드러운 빨강 */
+  .info .t-lo { color: #7db1ff; font-weight: 600; }
+  .info .t-hi { color: #ff8a80; font-weight: 600; }
 
   /* 듣는 중일 때만 나타나는 작은 표시 */
   .listening {
@@ -245,6 +249,31 @@
 </style>
 </head>
 <body>
+<!-- 날씨 아이콘용 그라데이션 (화면에 보이지 않아요) -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="wCloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9e0e7"/>
+    </linearGradient>
+    <linearGradient id="wCloudBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3e8ed"/>
+      <stop offset="1" stop-color="#aeb9c4"/>
+    </linearGradient>
+    <radialGradient id="wSun" cx="0.38" cy="0.35" r="0.85">
+      <stop offset="0" stop-color="#ffe873"/>
+      <stop offset="1" stop-color="#ffb703"/>
+    </radialGradient>
+    <linearGradient id="wMoon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6cf"/>
+      <stop offset="1" stop-color="#f2cf7e"/>
+    </linearGradient>
+    <linearGradient id="wRain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd0ff"/>
+      <stop offset="1" stop-color="#3f9be8"/>
+    </linearGradient>
+  </defs>
+</svg>
 <div class="wrap">
   <div class="listening" id="listening"><span class="dot">●</span> 듣는 중이에요</div>
   <div class="date" id="date">날짜를 불러오는 중이에요</div>
@@ -501,10 +530,14 @@ var weatherFailed = false;
 function weatherLine() {
   if (!weatherData) return { label: "날씨", text: weatherFailed ? "잠시 뒤 다시 볼게요" : "불러오는 중이에요" };
   var hour = new Date().getHours();
+  /* 네이버처럼 최저는 파랑, 최고는 빨강으로 나란히 */
+  function temps(d) {
+    return ' <span class="t-lo">' + d.lo + '°</span> <span class="t-hi">' + d.hi + '°</span>';
+  }
   var todayPart = "오늘 " + condIcon(weatherData.today.code, hour >= 18 || hour < 7) +
-    " " + weatherData.today.lo + "~" + weatherData.today.hi + "°";
+    temps(weatherData.today);
   var tomorrowPart = "내일 " + condIcon(weatherData.tomorrow.code, false) +
-    " " + weatherData.tomorrow.lo + "~" + weatherData.tomorrow.hi + "°";
+    temps(weatherData.tomorrow);
   /* 저녁에는 내일을 먼저 보여줘요 */
   var text = (new Date().getHours() >= 18)
     ? tomorrowPart + " · " + todayPart
@@ -590,38 +623,75 @@ function condText(code) {
   if (code >= 95) return "천둥번개";
   return "흐림";
 }
-/* 날씨 상태 글자 대신 얇은 선 아이콘으로 — 기온 숫자는 그대로 둬요 */
+/* 날씨 상태 글자 대신 네이버처럼 부드럽게 채워진 아이콘으로 — 기온 숫자는 그대로 둬요.
+   모양은 직접 그린 동그라미·둥근 사각형 조합이에요. */
 function condIcon(code, nightClear) {
-  var cloud = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
-  var cloudTop = '<path d="M17.5 8h-1.1A7 7 0 1 0 8.6 16.5h8.9a4.4 4.4 0 0 0 0-8.5z"/>';
+  /* 흐림: 뒤쪽 큰 회색 구름 + 앞쪽 작은 흰 구름 */
+  var cloudPair =
+    '<g fill="url(#wCloudBack)">' +
+      '<circle cx="9" cy="11" r="5"/><circle cx="14" cy="9" r="6"/>' +
+      '<rect x="4" y="11" width="15" height="5.5" rx="2.75"/></g>' +
+    '<g fill="url(#wCloud)">' +
+      '<circle cx="14.5" cy="15" r="3.6"/><circle cx="18" cy="16.5" r="2.8"/>' +
+      '<rect x="11" y="15.5" width="10" height="4" rx="2"/></g>';
+  /* 비·눈 올 때 위에 얹는 구름 (아래에 강수 모양이 와요) */
+  var cloudTop =
+    '<g fill="url(#wCloudBack)">' +
+      '<circle cx="8.5" cy="9.5" r="4.5"/><circle cx="13.5" cy="7.5" r="5.5"/>' +
+      '<rect x="4" y="9.5" width="15" height="5" rx="2.5"/></g>' +
+    '<g fill="url(#wCloud)">' +
+      '<circle cx="15" cy="12.5" r="3.2"/><circle cx="18.2" cy="13.8" r="2.4"/>' +
+      '<rect x="12" y="13" width="8.6" height="3.4" rx="1.7"/></g>';
+  function drop(x, y, s) {
+    return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" ' +
+      'fill="url(#wRain)" d="M0-2.4C1.3-0.7 1.9 0.6 1.9 1.5a1.9 1.9 0 1 1-3.8 0C-1.9 0.6-1.3-0.7 0-2.4Z"/>';
+  }
+  function flake(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="none" ' +
+      'stroke="#cfeaff" stroke-width="1.7" stroke-linecap="round">' +
+      '<path d="M0-2.7V2.7M-2.35-1.35L2.35 1.35M2.35-1.35L-2.35 1.35"/></g>';
+  }
   var body;
   if (code === 0 && nightClear) {
-    body = '<path d="M20.2 14.2A8.6 8.6 0 1 1 9.8 3.8a7 7 0 0 0 10.4 10.4z"/>';
+    /* 맑은 밤: 채워진 초승달 */
+    body = '<path fill="url(#wMoon)" d="M19.5 15.8A9 9 0 1 1 8.2 4.5a7.2 7.2 0 0 0 11.3 11.3Z"/>' +
+      '<circle cx="18.4" cy="5.6" r="1.1" fill="#ffe9b8" opacity="0.85"/>';
   } else if (code === 0) {
-    body = '<circle cx="12" cy="12" r="4"/>' +
-      '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2' +
-      'M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>';
+    /* 맑음: 노란 해 동그라미 */
+    body = '<circle cx="12" cy="12" r="8.6" fill="#ffcf3f" opacity="0.16"/>' +
+      '<circle cx="12" cy="12" r="6.4" fill="url(#wSun)"/>';
   } else if (code === 1 || code === 2) {
-    body = '<circle cx="8" cy="7.5" r="2.8"/>' +
-      '<path d="M8 1.8v1.6M2.3 7.5h1.6M4 3.5l1.1 1.1M12 3.5l-1.1 1.1"/>' +
-      '<path d="M18.6 12.4h-.9A6.4 6.4 0 1 0 10.4 20h8.2a3.9 3.9 0 0 0 0-7.6z"/>';
+    /* 구름 조금: 해 뒤에 구름 */
+    body = '<circle cx="8" cy="8" r="4.6" fill="url(#wSun)"/>' +
+      '<g fill="url(#wCloud)">' +
+        '<circle cx="13" cy="15" r="4.5"/><circle cx="17.5" cy="16" r="3.4"/>' +
+        '<rect x="8.5" y="15" width="12.4" height="4.6" rx="2.3"/></g>';
   } else if (code === 45 || code === 48) {
-    body = '<path d="M4 8.5h13M7 12.5h13M4 16.5h13"/>';
+    /* 안개: 구름 아래 옅은 띠 */
+    body = '<g fill="url(#wCloudBack)">' +
+        '<circle cx="9" cy="8.5" r="4.2"/><circle cx="13.5" cy="7" r="5"/>' +
+        '<rect x="4.8" y="8.5" width="14" height="4.6" rx="2.3"/></g>' +
+      '<g fill="#c7d3de" opacity="0.85">' +
+        '<rect x="5" y="15.6" width="14" height="1.9" rx="0.95"/>' +
+        '<rect x="7.5" y="19" width="11" height="1.9" rx="0.95"/></g>';
   } else if (code >= 51 && code <= 57) {
-    body = cloudTop + '<path d="M8.5 19.2v.1M12.5 20.4v.1M16.5 19.2v.1"/>';
+    /* 이슬비: 작은 물방울 */
+    body = cloudTop + drop(7.5, 19.6, 0.62) + drop(12, 20.4, 0.62) + drop(16.5, 19.6, 0.62);
   } else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    body = cloudTop + '<path d="M8.8 18.6l-1 2.6M12.8 18.6l-1 2.6M16.8 18.6l-1 2.6"/>';
+    /* 비·소나기: 파란 물방울 */
+    body = cloudTop + drop(7.5, 19.2, 0.95) + drop(12, 20, 0.95) + drop(16.5, 19.2, 0.95);
   } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    body = cloudTop +
-      '<path d="M8.5 18.4v3M7.2 19.2l2.6 1.5M9.8 19.2l-2.6 1.5' +
-      'M15.5 18.4v3M14.2 19.2l2.6 1.5M16.8 19.2l-2.6 1.5"/>';
+    /* 눈: 옅은 파란 눈송이 */
+    body = cloudTop + flake(8, 19.6, 0.95) + flake(15.5, 19.6, 0.95) +
+      '<circle cx="11.8" cy="21.6" r="0.9" fill="#cfeaff"/>';
   } else if (code >= 95) {
-    body = cloudTop + '<path d="M13.2 16.8l-2.7 3.4h2.1l-1.3 2.8"/>';
+    /* 천둥번개: 노란 번개 */
+    body = cloudTop +
+      '<path fill="#ffd23f" d="M13.4 14.6 9.6 19.6h2.5l-1.4 3.4 4.9-5.6h-2.6l1.8-2.8Z"/>';
   } else {
-    body = cloud;
+    body = cloudPair;   /* 흐림 */
   }
-  return '<svg class="w-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
+  return '<svg class="w-icon" viewBox="0 0 24 24" ' +
     'role="img" aria-label="' + condText(code) + '"><title>' + condText(code) + '</title>' +
     body + '</svg>';
 }
