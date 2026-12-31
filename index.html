@@ -35,10 +35,18 @@
      · 배경은 시간대와 상관없이 따뜻한 거의 검정, 살구빛 글자
      ============================================================ */
   :root {
+    /* 오늘의 배경 — 날짜에 따라 아래 값들이 매일 바뀌어요 (JS가 정해요).
+       기본값은 따뜻한 갈색빛 검정이에요. */
+    --bg: #100b09;
+    --glow-rgb: 255, 183, 140;
+    --glow2-rgb: 255, 150, 110;
+    --accent-rgb: 255, 190, 152;
+    --motif-rgb: 255, 205, 175;
     --ink: #f6e3d3;
     --dim: rgba(255, 214, 190, 0.74);
     --faint: rgba(255, 214, 190, 0.62);
     --accent: rgba(255, 190, 152, 0.94);
+    --accent: rgba(var(--accent-rgb), 0.94);
     --fs-date: 3vmin;
     --fs-clock: 20vmin;
     --fs-ampm: 2.9vmin;
@@ -62,10 +70,12 @@
   }
 
   body {
-    /* 낮 — 따뜻한 거의 검정, 가운데에 아주 옅은 살구빛 */
+    /* 배경색은 매일 바뀌어요 — 어느 색이든 거의 검정에 가까워서
+       어두운 방에서 눈부시지 않고 글자가 또렷해요.
+       자정에 바뀔 때는 5초에 걸쳐 부드럽게 넘어가요. */
     background-color: #100b09;
-    background-image:
-      radial-gradient(62% 52% at 50% 44%, rgba(255, 183, 140, 0.08) 0%, rgba(255, 183, 140, 0) 70%);
+    background-color: var(--bg);
+    transition: background-color 5s ease;
     color: var(--ink);
     font-family: "Pretendard Variable", Pretendard, Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     height: 100vh;
@@ -75,25 +85,55 @@
     padding-bottom: max(2.6vh, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     overflow-x: hidden;
   }
-  body.dawn {   /* 새벽 — 검정에 인디고 한 방울, 지평선만 따뜻하게 */
-    background-color: #0d0b12;
-    background-image:
-      radial-gradient(80% 46% at 50% 108%, rgba(255, 178, 138, 0.10) 0%, rgba(255, 178, 138, 0) 62%),
-      radial-gradient(62% 52% at 50% 44%, rgba(170, 160, 220, 0.05) 0%, rgba(170, 160, 220, 0) 70%);
+
+  /* ---------- 매일 바뀌는 배경 그림 ----------
+     아주 옅은 빛 번짐 두세 개와 큰 문양 하나가 배경에 깔려요.
+     투명도가 낮아서(6~10%) 글자 읽기를 방해하지 않아요.
+     밤에는 더 어둡게 가라앉아요. */
+  .bg-layer {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden; pointer-events: none; z-index: 0;
+    transition: opacity 5s ease;
   }
-  body.dusk {   /* 저녁 — 검정에 자두빛 한 방울 */
-    background-color: #120a0d;
-    background-image:
-      radial-gradient(62% 52% at 50% 44%, rgba(255, 170, 140, 0.09) 0%, rgba(255, 170, 140, 0) 70%),
-      radial-gradient(70% 50% at 50% 112%, rgba(146, 74, 96, 0.10) 0%, rgba(146, 74, 96, 0) 62%);
+  body.night .bg-layer { opacity: 0.42; }
+  body.dawn .bg-layer, body.dusk .bg-layer { opacity: 0.85; }
+  .bg-blob {
+    position: absolute; border-radius: 50%;
+    transition: left 5s ease, top 5s ease, width 5s ease, height 5s ease,
+      background 5s ease, opacity 5s ease;
+    will-change: opacity;
   }
-  body.night { background-color: #0a0807; background-image: none; }
+  .bg-blob.b1 {
+    background: radial-gradient(circle, rgba(255, 183, 140, 0.13) 0%, rgba(255, 183, 140, 0) 68%);
+    background: radial-gradient(circle, rgba(var(--glow-rgb), 0.13) 0%, rgba(var(--glow-rgb), 0) 68%);
+  }
+  .bg-blob.b2 {
+    background: radial-gradient(circle, rgba(255, 150, 110, 0.09) 0%, rgba(255, 150, 110, 0) 68%);
+    background: radial-gradient(circle, rgba(var(--glow2-rgb), 0.09) 0%, rgba(var(--glow2-rgb), 0) 68%);
+  }
+  .bg-blob.b3 {
+    background: radial-gradient(circle, rgba(255, 183, 140, 0.07) 0%, rgba(255, 183, 140, 0) 70%);
+    background: radial-gradient(circle, rgba(var(--glow-rgb), 0.07) 0%, rgba(var(--glow-rgb), 0) 70%);
+  }
+  .bg-motif {
+    position: absolute;
+    width: 64vmin; height: 64vmin;
+    color: rgba(255, 205, 175, 0.09);
+    color: rgba(var(--motif-rgb), 0.09);
+    transition: opacity 2.5s ease, color 5s ease, transform 5s ease,
+      left 5s ease, top 5s ease;
+  }
+  .bg-motif.fading { opacity: 0; }
+  .bg-motif svg { display: block; width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    body, .bg-layer, .bg-blob, .bg-motif { transition: none; }
+  }
 
   /* ---------- 고정 구조: 왼쪽 열 + 오른쪽 몽실이 ----------
      높이가 화면에 딱 고정돼 있고, 한마디(두 줄)와 정보(운세 세 줄)
      자리는 늘 같은 높이라 내용이 번갈아도 아무것도 밀리지 않아요. */
   .wrap {
-    position: relative;
+    position: relative; z-index: 1;
     max-width: 1500px; margin: 0 auto;
     height: calc(100vh - 5.2vh - 8px);
     height: calc(100dvh - 5.2vh - 8px);
@@ -158,6 +198,7 @@
     content: ""; position: absolute; left: -34%; right: -34%; top: -34%; bottom: -34%;
     border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(255, 183, 140, 0.13) 0%, rgba(255, 183, 140, 0) 62%);
+    background: radial-gradient(circle, rgba(var(--glow-rgb), 0.13) 0%, rgba(var(--glow-rgb), 0) 62%);
     animation: breathe 8s ease-in-out infinite alternate;
   }
   .character img {
@@ -210,7 +251,8 @@
     grid-column: 1 / -1; justify-self: center;
     font-size: 0.54em; font-weight: 700; line-height: 1.25;
     letter-spacing: 0.34em; text-indent: 0.34em;
-    color: rgba(255, 190, 152, 0.82); white-space: nowrap;
+    color: rgba(255, 190, 152, 0.82);
+    color: rgba(var(--accent-rgb), 0.85); white-space: nowrap;
   }
   /* 타이틀 아래 내용을 남은 자리의 가운데에 두는 빈 칸 */
   .info-block .info-spacer { grid-column: 1 / -1; }
@@ -381,6 +423,13 @@
     </linearGradient>
   </defs>
 </svg>
+<!-- 매일 바뀌는 배경: 옅은 빛 번짐 + 큰 문양 (글자 뒤에 깔려요) -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-blob b1" id="bgBlob1"></div>
+  <div class="bg-blob b2" id="bgBlob2"></div>
+  <div class="bg-blob b3" id="bgBlob3"></div>
+  <div class="bg-motif" id="bgMotif"></div>
+</div>
 <div class="wrap">
   <div class="listening" id="listening"><span class="dot">●</span> 듣는 중이에요</div>
   <div class="main">
@@ -1033,6 +1082,140 @@ window.addEventListener("resize", function () {
   fitResizeTimer = setTimeout(fitFortuneText, 200);
 });
 
+/* ---------- 매일 바뀌는 배경 ----------
+   일곱 가지 어두운 색이 날짜 순서대로 돌아가요. 어느 색이든 거의
+   검정에 가까워서 어두운 방에서 눈부시지 않아요. 빛 번짐의 자리와
+   큰 문양도 날짜를 씨앗으로 정해져서, 같은 날에는 늘 같고
+   자정이 지나면 다음 날 것으로 부드럽게 넘어가요.
+   밤에는 같은 색의 더 어두운 쪽을 써요. */
+var DAILY_PALETTES = [
+  /* 따뜻한 갈색 */ { bg: "#17100b", bgNight: "#0d0906", glow: "255,183,140", glow2: "255,150,110", accent: "255,190,152", motif: "255,205,175" },
+  /* 깊은 남색 */   { bg: "#0b1120", bgNight: "#070b14", glow: "130,165,255", glow2: "255,190,150", accent: "168,196,255", motif: "175,200,255" },
+  /* 자두빛 */      { bg: "#170d18", bgNight: "#0f0810", glow: "215,150,230", glow2: "255,170,170", accent: "232,185,240", motif: "235,200,245" },
+  /* 숲빛 */        { bg: "#0c1610", bgNight: "#070e09", glow: "140,220,170", glow2: "255,210,150", accent: "170,232,195", motif: "185,238,205" },
+  /* 청록빛 숯 */   { bg: "#0a1719", bgNight: "#060f11", glow: "110,215,220", glow2: "160,200,255", accent: "155,230,232", motif: "175,238,240" },
+  /* 버건디 */      { bg: "#1a0d10", bgNight: "#110709", glow: "255,150,155", glow2: "255,195,140", accent: "255,178,175", motif: "255,200,195" },
+  /* 슬레이트 */    { bg: "#11151c", bgNight: "#0a0d12", glow: "165,185,215", glow2: "255,205,170", accent: "195,212,238", motif: "205,220,242" }
+];
+/* 큰 문양 — 선만으로 그린 그림이라 옅게 깔려도 글자를 방해하지 않아요 */
+function motifSvg(kind) {
+  var open = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var sparkle = function (x, y, s) {
+    return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" ' +
+      'd="M0-9 C1.2-2.5 2.5-1.2 9 0 C2.5 1.2 1.2 2.5 0 9 C-1.2 2.5 -2.5 1.2 -9 0 C-2.5-1.2 -1.2-2.5 0-9 Z"/>';
+  };
+  var body = "";
+  if (kind === 0) {            /* 달과 별 */
+    body = '<path d="M68 14 A40 40 0 1 0 86 66 A32 32 0 0 1 68 14 Z"/>' +
+      sparkle(76, 24, 0.9) + sparkle(62, 40, 0.55) + sparkle(84, 46, 0.45);
+  } else if (kind === 1) {     /* 별자리 */
+    body = sparkle(24, 28, 1.1) + sparkle(52, 16, 0.7) + sparkle(78, 34, 1.25) +
+      sparkle(38, 58, 0.8) + sparkle(68, 72, 0.95) + sparkle(20, 80, 0.55) +
+      '<path d="M24 28 L52 16 L78 34 L68 72 L38 58 L24 28" stroke-dasharray="1.5 4"/>';
+  } else if (kind === 2) {     /* 꽃 */
+    var petals = "", i;
+    for (i = 0; i < 5; i++) {
+      petals += '<ellipse cx="50" cy="30" rx="11" ry="19" transform="rotate(' +
+        (i * 72) + ' 50 50)"/>';
+    }
+    body = petals + '<circle cx="50" cy="50" r="6.5"/>' +
+      '<path d="M50 84 C50 92 48 96 45 99"/>';
+  } else if (kind === 3) {     /* 잎 */
+    body = '<path d="M82 18 C50 20 24 42 20 78 C56 76 80 52 82 18 Z"/>' +
+      '<path d="M24 76 C40 56 58 38 78 24"/>' +
+      '<path d="M38 62 L38 48 M52 48 L52 34 M64 36 L64 25"/>';
+  } else if (kind === 4) {     /* 물결 */
+    body = '<path d="M4 30 C16 20 28 40 40 30 C52 20 64 40 76 30 C84 24 90 26 96 30"/>' +
+      '<path d="M4 50 C16 40 28 60 40 50 C52 40 64 60 76 50 C84 44 90 46 96 50"/>' +
+      '<path d="M4 70 C16 60 28 80 40 70 C52 60 64 80 76 70 C84 64 90 66 96 70"/>';
+  } else if (kind === 5) {     /* 해 */
+    var rays = "", j;
+    for (j = 0; j < 12; j++) {
+      var a = j * Math.PI / 6;
+      rays += '<path d="M' + (50 + Math.cos(a) * 27).toFixed(1) + ' ' +
+        (50 + Math.sin(a) * 27).toFixed(1) + ' L' +
+        (50 + Math.cos(a) * (j % 2 ? 34 : 39)).toFixed(1) + ' ' +
+        (50 + Math.sin(a) * (j % 2 ? 34 : 39)).toFixed(1) + '"/>';
+    }
+    body = '<circle cx="50" cy="50" r="19"/><circle cx="50" cy="50" r="12.5"/>' + rays;
+  } else {                     /* 구름과 비 */
+    body = '<path d="M28 62 a15 15 0 0 1 2-29.8 A19 19 0 0 1 66 26 a14.5 14.5 0 0 1 8 27.4 ' +
+      'A12 12 0 0 1 70 62 Z"/>' +
+      '<path d="M36 74 l-3 8 M52 74 l-3 8 M68 74 l-3 8"/>';
+  }
+  return open + body + '</svg>';
+}
+function daySeed(now) {
+  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+function seededRand(seed) {   /* 날짜 씨앗으로 늘 같은 난수를 만들어요 */
+  var s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function () {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+var lastBgKey = "";
+function applyDailyBackground(now, tod) {
+  var seed = daySeed(now);
+  var key = seed + "-" + tod;
+  if (key === lastBgKey) return;
+  var firstPaint = lastBgKey === "";
+  var dateChanged = !firstPaint && lastBgKey.split("-")[0] !== String(seed);
+  lastBgKey = key;
+
+  var pal = DAILY_PALETTES[((seed % 7) + 7) % 7];
+  var root = document.documentElement;
+  root.style.setProperty("--bg", tod === "night" ? pal.bgNight : pal.bg);
+  root.style.setProperty("--glow-rgb", pal.glow);
+  root.style.setProperty("--glow2-rgb", pal.glow2);
+  root.style.setProperty("--accent-rgb", pal.accent);
+  root.style.setProperty("--motif-rgb", pal.motif);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", tod === "night" ? pal.bgNight : pal.bg);
+
+  /* 빛 번짐 자리·크기 — 날짜마다 조금씩 달라요 */
+  var rand = seededRand(seed * 31 + 7);
+  var blobs = [$("bgBlob1"), $("bgBlob2"), $("bgBlob3")];
+  var sizes = [78, 62, 52];
+  for (var i = 0; i < blobs.length; i++) {
+    if (!blobs[i]) continue;
+    var size = sizes[i] + rand() * 22;
+    blobs[i].style.width = size + "vmax";
+    blobs[i].style.height = size + "vmax";
+    blobs[i].style.left = (-size / 3 + rand() * (100 - size / 3)) + "vw";
+    blobs[i].style.top = (-size / 3 + rand() * (100 - size / 3)) + "vh";
+  }
+
+  /* 문양은 색과 다른 주기로 돌아서 조합이 매일 새로워요.
+     자정에 바뀔 때는 사라졌다 나타나며 부드럽게 넘어가요. */
+  var motif = $("bgMotif");
+  if (!motif) return;
+  var kind = ((seed * 3 + 1) % 7 + 7) % 7;
+  var place = function () {
+    motif.innerHTML = motifSvg(kind);
+    var corners = [
+      { left: "auto", right: "-14vmin", top: "-16vmin", bottom: "auto" },
+      { left: "-16vmin", right: "auto", top: "auto", bottom: "-18vmin" },
+      { left: "auto", right: "-18vmin", top: "auto", bottom: "-16vmin" },
+      { left: "-14vmin", right: "auto", top: "-18vmin", bottom: "auto" }
+    ];
+    var c = corners[Math.floor(rand() * corners.length)];
+    motif.style.left = c.left; motif.style.right = c.right;
+    motif.style.top = c.top; motif.style.bottom = c.bottom;
+    motif.style.transform = "rotate(" + Math.round(rand() * 36 - 18) + "deg)";
+    motif.className = "bg-motif";
+  };
+  if (dateChanged) {
+    motif.className = "bg-motif fading";
+    setTimeout(place, 2500);
+  } else {
+    place();
+  }
+}
+
 /* ---------- 시계 · 날짜 · 밤 모드 ---------- */
 var lastGreetingBand = "";
 var lastTickKey = "";
@@ -1053,6 +1236,8 @@ function tickClock() {
   /* 배경이 시간대에 따라 물들어요: 새벽 / 낮 / 저녁 / 밤 */
   var tod = night ? "night" : (h < 9 ? "dawn" : (h >= 17 ? "dusk" : "day"));
   document.body.className = tod + (evening ? " evening" : "");
+  /* 오늘의 배경색·문양 — 날짜나 시간대가 바뀔 때만 새로 정해요 */
+  applyDailyBackground(now, tod);
   /* 밤에는 정보 자리가 비어 있으니 눌리는 곳으로도 두지 않아요 */
   var infoEl = $("info");
   if (night) {
